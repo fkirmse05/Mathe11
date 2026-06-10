@@ -1,0 +1,188 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.qw{padding:1.25rem 0;font-family:Arial,sans-serif}
+.hero{background:#7F77DD;border-radius:var(--border-radius-lg);padding:1.1rem 1.4rem;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between}
+.hero-title{font-size:17px;font-weight:700;color:#fff;letter-spacing:.01em}
+.hero-sub{font-size:12px;color:#CECBF6;margin-top:2px}
+.hero-score{text-align:right}
+.hero-pts{font-size:26px;font-weight:700;color:#fff;line-height:1}
+.hero-ptslbl{font-size:11px;color:#CECBF6}
+.prog-track{height:6px;background:#EEEDFE;border-radius:3px;margin-bottom:1.25rem}
+.prog-fill{height:100%;border-radius:3px;background:#7F77DD;transition:width 0.5s}
+.q-card{background:#EEEDFE;border-radius:var(--border-radius-lg);padding:1.1rem 1.3rem;margin-bottom:1rem;border:0.5px solid #AFA9EC}
+.q-num{font-size:11px;color:#534AB7;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.q-text{font-size:15px;font-weight:700;color:#26215C;line-height:1.55;font-family:Arial,sans-serif}
+.q-hint{font-size:12px;color:#534AB7;margin-top:8px;padding:5px 10px;background:#fff;border-radius:6px;border:0.5px solid #AFA9EC}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:1rem}
+.tile{background:#fff;border:1.5px solid #AFA9EC;border-radius:var(--border-radius-lg);padding:13px 14px;font-size:13.5px;font-family:Arial,sans-serif;color:#26215C;cursor:pointer;text-align:left;line-height:1.5;display:flex;gap:10px;align-items:flex-start;transition:border-color 0.12s,background 0.12s,transform 0.1s}
+.tile:hover:not(:disabled){border-color:#7F77DD;background:#EEEDFE;transform:translateY(-2px)}
+.tile:disabled{cursor:default;transform:none}
+.tile.correct{background:#EAF3DE;border-color:#639922;color:#27500A}
+.tile.wrong{background:#FCEBEB;border-color:#A32D2D;color:#501313}
+.tile.reveal{background:#EAF3DE;border-color:#97C459;color:#3B6D11;opacity:.75}
+.tkey{min-width:24px;height:24px;border-radius:50%;background:#EEEDFE;color:#534AB7;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:Arial,sans-serif}
+.tile.correct .tkey{background:#639922;color:#fff}
+.tile.wrong .tkey{background:#A32D2D;color:#fff}
+.tile.reveal .tkey{background:#97C459;color:#27500A}
+.fb-box{border-radius:var(--border-radius-md);padding:11px 14px;font-size:13px;line-height:1.6;margin-bottom:1rem;display:none;font-family:Arial,sans-serif}
+.fb-box.show{display:block}
+.fb-box.ok{background:#EAF3DE;border:0.5px solid #639922;color:#27500A}
+.fb-box.nope{background:#FCEBEB;border:0.5px solid #A32D2D;color:#501313}
+.nxtwrap{display:none;justify-content:flex-end}
+.nxtwrap.show{display:flex}
+.nxt{background:#7F77DD;color:#fff;border:none;border-radius:var(--border-radius-md);padding:10px 22px;font-size:14px;font-weight:700;font-family:Arial,sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background 0.15s,transform 0.1s}
+.nxt:hover{background:#534AB7}
+.nxt:active{transform:scale(0.97)}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:1.1rem}
+.dot{width:10px;height:10px;border-radius:50%;background:#D3D1C7}
+.dot.ok{background:#639922}.dot.no{background:#E24B4A}.dot.cur{background:#7F77DD}
+.result{background:#EEEDFE;border-radius:var(--border-radius-lg);padding:2rem 1.5rem;text-align:center;border:0.5px solid #AFA9EC}
+.r-ring{width:88px;height:88px;border-radius:50%;border:4px solid #7F77DD;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 1.25rem;background:#fff}
+.r-score{font-size:28px;font-weight:700;color:#534AB7;line-height:1;font-family:Arial,sans-serif}
+.r-total{font-size:12px;color:#7F77DD;font-family:Arial,sans-serif}
+.r-msg{font-size:16px;font-weight:700;color:#26215C;font-family:Arial,sans-serif;margin-bottom:.3rem}
+.r-sub{font-size:13px;color:#534AB7;margin-bottom:1.5rem;font-family:Arial,sans-serif}
+.restart{background:#7F77DD;color:#fff;border:none;border-radius:var(--border-radius-md);padding:10px 24px;font-size:14px;font-weight:700;font-family:Arial,sans-serif;cursor:pointer;transition:background 0.15s}
+.restart:hover{background:#534AB7}
+</style>
+
+<div class="qw">
+  <h2 class="sr-only">Wiederholungsquiz Analytische Geometrie</h2>
+  <div class="hero">
+    <div>
+      <div class="hero-title">Analytische Geometrie</div>
+      <div class="hero-sub" id="hero-sub">Frage 1 von 10</div>
+    </div>
+    <div class="hero-score">
+      <div class="hero-pts" id="hero-pts">0</div>
+      <div class="hero-ptslbl">Punkte</div>
+    </div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+  <div id="qa"></div>
+  <div class="dots" id="dots"></div>
+</div>
+
+<script>
+const RAW=[
+  {q:"Welcher Vektor ist zu \\(\\vec{a}=\\begin{pmatrix}2\\\\-4\\\\6\\end{pmatrix}\\) parallel?",
+   opts:["\\(\\begin{pmatrix}1\\\\-2\\\\3\\end{pmatrix}\\)","\\(\\begin{pmatrix}2\\\\4\\\\6\\end{pmatrix}\\)","\\(\\begin{pmatrix}-2\\\\4\\\\-5\\end{pmatrix}\\)","\\(\\begin{pmatrix}4\\\\-6\\\\12\\end{pmatrix}\\)"],
+   a:0,fb:"Der erste Vektor ist \\(\\frac{1}{2}\\cdot\\vec{a}\\) – ein skalares Vielfaches. Genau das ist das Parallelitätskriterium."},
+  {q:"Berechne \\(|\\vec{v}|\\) für \\(\\vec{v}=\\begin{pmatrix}3\\\\0\\\\-4\\end{pmatrix}\\).",
+   opts:["\\(7\\)","\\(25\\)","\\(5\\)","\\(\\sqrt{7}\\)"],
+   a:2,fb:"\\(|\\vec{v}|=\\sqrt{9+0+16}=\\sqrt{25}=5\\)."},
+  {q:"Stehen \\(\\vec{u}=\\begin{pmatrix}1\\\\2\\\\-1\\end{pmatrix}\\) und \\(\\vec{w}=\\begin{pmatrix}2\\\\-1\\\\0\\end{pmatrix}\\) senkrecht?",
+   hint:"Tipp: Berechne das Skalarprodukt.",
+   opts:["Nein, denn \\(\\vec{u}\\cdot\\vec{w}=3\\).","Nein, denn \\(\\vec{u}\\cdot\\vec{w}=-3\\).","Ja, denn \\(\\vec{u}\\cdot\\vec{w}=1\\).","Ja, denn \\(\\vec{u}\\cdot\\vec{w}=0\\)."],
+   a:3,fb:"\\(1\\cdot2+2\\cdot(-1)+(-1)\\cdot0=2-2+0=0\\). Skalarprodukt null → senkrecht."},
+  {q:"Gerade durch \\(P(1|2|3)\\) mit \\(\\vec{r}=\\begin{pmatrix}1\\\\0\\\\-1\\end{pmatrix}\\). Liegt \\(Q(3|2|1)\\) auf ihr?",
+   hint:"Tipp: Punktprobe – gibt es ein t mit P + t·r = Q?",
+   opts:["Nein, kein \\(t\\) möglich.","Ja, für \\(t=-2\\).","Ja, für \\(t=0\\).","Ja, für \\(t=2\\)."],
+   a:3,fb:"\\(t=2\\): 1. Komp. \\(1+2=3\\) ✓, 2. Komp. \\(2+0=2\\) ✓, 3. Komp. \\(3-2=1\\) ✓. Q liegt auf der Geraden."},
+  {q:"Welche Darstellung ist eine korrekte Parameterform einer Geraden?",
+   opts:["\\(g:\\vec{x}=\\vec{r}\\cdot\\vec{p}\\)","\\(g:\\vec{x}=\\vec{p}+t\\cdot\\vec{r},\\;t\\in\\mathbb{R}\\)","\\(g:\\vec{x}=t\\cdot\\vec{p},\\;t\\in\\mathbb{R}\\)","\\(g:\\vec{x}=\\vec{p}-\\vec{r}\\)"],
+   a:1,fb:"Aufpunkt \\(\\vec{p}\\) plus skalierter Richtungsvektor \\(t\\cdot\\vec{r}\\). Variation von \\(t\\) liefert alle Punkte der Geraden."},
+  {q:"Zwei Geraden haben parallele Richtungsvektoren und einen gemeinsamen Punkt. Lagebeziehung?",
+   opts:["Parallel (aber verschieden)","Windschief","Schneidend","Identisch"],
+   a:3,fb:"Gleicher Richtungsvektor + gemeinsamer Punkt → die Geraden sind identisch (nicht nur parallel)."},
+  {q:"Berechne \\(\\vec{u}\\cdot\\vec{v}\\) für \\(\\vec{u}=\\begin{pmatrix}-1\\\\3\\\\2\\end{pmatrix}\\), \\(\\vec{v}=\\begin{pmatrix}4\\\\1\\\\-2\\end{pmatrix}\\).",
+   opts:["\\(3\\)","\\(5\\)","\\(-3\\)","\\(-5\\)"],
+   a:3,fb:"\\((-1)\\cdot4+3\\cdot1+2\\cdot(-2)=-4+3-4=-5\\)."},
+  {q:"Gegeben \\(g:\\vec{x}=\\begin{pmatrix}0\\\\1\\\\2\\end{pmatrix}+t\\begin{pmatrix}2\\\\1\\\\0\\end{pmatrix}\\) und \\(h:\\vec{x}=\\begin{pmatrix}1\\\\3\\\\2\\end{pmatrix}+s\\begin{pmatrix}4\\\\2\\\\0\\end{pmatrix}\\). Lagebeziehung?",
+   hint:"Tipp: Sind die Richtungsvektoren Vielfache voneinander? Liegt der Aufpunkt von h auf g?",
+   opts:["Identisch","Schneidend","Windschief","Parallel (nicht identisch)"],
+   a:3,fb:"\\(\\begin{pmatrix}4\\\\2\\\\0\\end{pmatrix}=2\\cdot\\begin{pmatrix}2\\\\1\\\\0\\end{pmatrix}\\) → parallel. Punktprobe: \\(t=\\tfrac{1}{2}\\) aus Komp. 1, aber Komp. 2: \\(1{,}5\\neq3\\) → nicht identisch."},
+  {q:"Für welchen Wert \\(k\\) sind \\(\\vec{a}=\\begin{pmatrix}k\\\\2\\\\1\\end{pmatrix}\\) und \\(\\vec{b}=\\begin{pmatrix}4\\\\-1\\\\2\\end{pmatrix}\\) senkrecht?",
+   hint:"Tipp: Setze \\(\\vec{a}\\cdot\\vec{b}=0\\) und löse nach k auf.",
+   opts:["\\(k=1\\)","\\(k=-1\\)","\\(k=0\\)","\\(k=2\\)"],
+   a:2,fb:"\\(\\vec{a}\\cdot\\vec{b}=4k-2+2=4k=0\\Rightarrow k=0\\)."},
+  {q:"Welcher Punkt liegt auf \\(g:\\vec{x}=\\begin{pmatrix}2\\\\-1\\\\0\\end{pmatrix}+t\\begin{pmatrix}0\\\\2\\\\1\\end{pmatrix}\\)?",
+   opts:["\\(S(2|0|0)\\)","\\(T(4|3|2)\\)","\\(U(2|-1|2)\\)","\\(R(2|3|2)\\)"],
+   a:3,fb:"Für \\(t=2\\): \\(\\begin{pmatrix}2\\\\-1+4\\\\2\\end{pmatrix}=\\begin{pmatrix}2\\\\3\\\\2\\end{pmatrix}\\) → R(2|3|2) liegt auf g."}
+];
+
+let cur=0,score=0,answered=false,results=[];
+const KEYS=['A','B','C','D'];
+
+function dots(){
+  const d=document.getElementById('dots');
+  d.innerHTML='';
+  RAW.forEach((_,i)=>{
+    const s=document.createElement('div');
+    s.className='dot'+(i<cur?(results[i]?' ok':' no'):(i===cur?' cur':''));
+    d.appendChild(s);
+  });
+}
+
+function render(){
+  document.getElementById('hero-pts').textContent=score;
+  dots();
+  const qa=document.getElementById('qa');
+  if(cur>=RAW.length){
+    const pct=Math.round(score/RAW.length*100);
+    const msg=pct>=90?"Ausgezeichnet!":pct>=70?"Sehr gut!":pct>=50?"Gut gemacht!":"Weiter üben!";
+    const sub=pct>=70?"Ihr seid bereit für neue Inhalte.":"Schaut euch die Erklärungen noch einmal an.";
+    qa.innerHTML=`<div class="result">
+      <div class="r-ring"><span class="r-score">${score}</span><span class="r-total">von ${RAW.length}</span></div>
+      <div class="r-msg">${msg}</div>
+      <div class="r-sub">${sub}</div>
+      <button class="restart" onclick="restart()"><i class="ti ti-refresh" style="font-size:14px;vertical-align:-2px;margin-right:6px" aria-hidden="true"></i>Wiederholen</button>
+    </div>`;
+    document.getElementById('prog').style.width='100%';
+    document.getElementById('hero-sub').textContent='Fertig!';
+    if(window.MathJax)MathJax.typesetPromise();
+    return;
+  }
+  const q=RAW[cur];
+  document.getElementById('hero-sub').textContent='Frage '+(cur+1)+' von '+RAW.length;
+  document.getElementById('prog').style.width=Math.round((cur/RAW.length)*100)+'%';
+  qa.innerHTML=`
+    <div class="q-card">
+      <div class="q-num">Frage ${cur+1}</div>
+      <div class="q-text">${q.q}</div>
+      ${q.hint?`<div class="q-hint"><i class="ti ti-bulb" style="font-size:13px;vertical-align:-2px;margin-right:4px" aria-hidden="true"></i>${q.hint}</div>`:''}
+    </div>
+    <div class="grid" id="opts">
+      ${q.opts.map((o,i)=>`<button class="tile" onclick="pick(${i})"><span class="tkey">${KEYS[i]}</span><span>${o}</span></button>`).join('')}
+    </div>
+    <div class="fb-box" id="fb"></div>
+    <div class="nxtwrap" id="nxtwrap">
+      <button class="nxt" onclick="next()">
+        ${cur<RAW.length-1?'Nächste Frage':'Ergebnis ansehen'}
+        <i class="ti ti-arrow-right" style="font-size:16px" aria-hidden="true"></i>
+      </button>
+    </div>`;
+  answered=false;
+  if(window.MathJax)MathJax.typesetPromise();
+}
+
+function pick(i){
+  if(answered)return;
+  answered=true;
+  const q=RAW[cur];
+  document.querySelectorAll('.tile').forEach((b,idx)=>{
+    b.disabled=true;
+    if(idx===q.a)b.classList.add(i===q.a?'correct':'reveal');
+    if(idx===i&&i!==q.a)b.classList.add('wrong');
+  });
+  const ok=(i===q.a);
+  if(ok)score++;
+  results[cur]=ok;
+  document.getElementById('hero-pts').textContent=score;
+  const fb=document.getElementById('fb');
+  fb.className='fb-box show '+(ok?'ok':'nope');
+  fb.innerHTML=`<i class="ti ti-${ok?'check':'x'}" style="font-size:15px;vertical-align:-2px;margin-right:6px" aria-hidden="true"></i><strong>${ok?'Richtig!':'Nicht ganz.'}</strong> ${q.fb}`;
+  document.getElementById('nxtwrap').classList.add('show');
+  dots();
+  if(window.MathJax)MathJax.typesetPromise();
+}
+
+function next(){cur++;render();}
+function restart(){cur=0;score=0;results=[];render();}
+render();
+</script>
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea']}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
